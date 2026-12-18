@@ -13,12 +13,26 @@
   main { max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
   section { border: 1px solid #21262d; border-radius: 10px; padding: 20px 24px; margin: 20px 0; background: #161b22; }
   h2 { font-size: 1.1rem; margin: 0 0 12px; color: #f0f6fc; }
-  code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.9rem; }
+  code, pre, input, textarea, button { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.9rem; }
   pre { background: #0d1117; border: 1px solid #21262d; border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
   ul { margin: 8px 0 0; padding-left: 20px; }
   a { color: #58a6ff; text-decoration: none; }
   a:hover { text-decoration: underline; }
   footer { max-width: 860px; margin: 0 auto; padding: 0 24px 60px; color: #8b949e; font-size: 0.85rem; }
+  .tool { margin: 0 0 22px; }
+  .tool:last-child { margin-bottom: 0; }
+  .tool h3 { font-size: 0.95rem; margin: 0 0 8px; color: #c9d1d9; font-weight: 600; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  input[type="text"], textarea { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; border-radius: 6px; padding: 8px 10px; }
+  input[type="text"] { flex: 1 1 240px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 84px; resize: vertical; }
+  button { background: #238636; border: 1px solid #2ea043; color: #fff; border-radius: 6px; padding: 7px 14px; cursor: pointer; }
+  button:hover { background: #2ea043; }
+  button.secondary { background: #21262d; border-color: #30363d; color: #c9d1d9; }
+  button.secondary:hover { background: #30363d; }
+  .out { margin-top: 8px; color: #8b949e; font-size: 0.85rem; word-break: break-all; }
+  .out.ok { color: #3fb950; }
+  .out.err { color: #f85149; }
 </style>
 </head>
 <body>
@@ -29,7 +43,28 @@
 <main>
   <section>
     <h2>About</h2>
-    <p>I build small automation tools and scripts, and this page collects a few notes from that work. It is a personal, non-commercial page hosted on GitHub Pages.</p>
+    <p>I build small automation tools and scripts, and this page collects a few notes from that work. It is a personal, non-commercial page hosted on GitHub Pages. The utilities below are plain JavaScript and run entirely in your browser.</p>
+  </section>
+  <section>
+    <h2>Tools</h2>
+    <div class="tool">
+      <h3>Timestamp ⇄ ISO 8601</h3>
+      <div class="row">
+        <input type="text" id="ts-in" placeholder="1750000000 (unix seconds) or 2025-06-15T12:00:00Z" autocomplete="off">
+        <button id="ts-now" class="secondary" type="button">Now</button>
+        <button id="ts-go" type="button">Convert</button>
+      </div>
+      <div class="out" id="ts-out">Accepts unix seconds, unix milliseconds, or any date string.</div>
+    </div>
+    <div class="tool">
+      <h3>JSON formatter</h3>
+      <textarea id="json-in" spellcheck="false" placeholder='{"a":1,"b":[true,null,"x"]}'></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="json-pretty" type="button">Pretty</button>
+        <button id="json-min" class="secondary" type="button">Minify</button>
+      </div>
+      <div class="out" id="json-out">Paste JSON above; output appears in the box.</div>
+    </div>
   </section>
   <section>
     <h2>Notes</h2>
@@ -58,5 +93,58 @@ dig +short definitely-not-registered.is-a.dev A  # compare the two</pre>
   </section>
 </main>
 <footer>Personal site, non-commercial. Hosted with GitHub Pages.</footer>
+<script>
+(function () {
+  var tsIn = document.getElementById('ts-in');
+  var tsOut = document.getElementById('ts-out');
+  var jsonIn = document.getElementById('json-in');
+  var jsonOut = document.getElementById('json-out');
+
+  function setOut(el, text, cls) {
+    el.textContent = text;
+    el.className = 'out' + (cls ? ' ' + cls : '');
+  }
+
+  function convert(raw) {
+    var s = String(raw).trim();
+    if (!s) { setOut(tsOut, 'Nothing to convert.', 'err'); return; }
+    var d;
+    if (/^\d{10}$/.test(s)) { d = new Date(Number(s) * 1000); }
+    else if (/^\d{13}$/.test(s)) { d = new Date(Number(s)); }
+    else { d = new Date(s); }
+    if (isNaN(d.getTime())) { setOut(tsOut, 'Not a recognised timestamp or date: ' + s, 'err'); return; }
+    var pad = function (n, w) { return String(n).padStart(w || 2, '0'); };
+    var local = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' +
+      pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    setOut(tsOut,
+      'unix s: ' + Math.floor(d.getTime() / 1000) +
+      ' · unix ms: ' + d.getTime() +
+      ' · ISO: ' + d.toISOString() +
+      ' · local: ' + local, 'ok');
+  }
+
+  function formatJson(minify) {
+    var raw = jsonIn.value;
+    if (!raw.trim()) { setOut(jsonOut, 'Input is empty.', 'err'); return; }
+    try {
+      var parsed = JSON.parse(raw);
+      var text = minify ? JSON.stringify(parsed) : JSON.stringify(parsed, null, 2);
+      jsonIn.value = text;
+      setOut(jsonOut, (minify ? 'Minified' : 'Formatted') + ' · ' + text.length + ' chars', 'ok');
+    } catch (e) {
+      setOut(jsonOut, 'Invalid JSON: ' + e.message, 'err');
+    }
+  }
+
+  document.getElementById('ts-go').addEventListener('click', function () { convert(tsIn.value); });
+  document.getElementById('ts-now').addEventListener('click', function () {
+    tsIn.value = String(Math.floor(Date.now() / 1000));
+    convert(tsIn.value);
+  });
+  tsIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') convert(tsIn.value); });
+  document.getElementById('json-pretty').addEventListener('click', function () { formatJson(false); });
+  document.getElementById('json-min').addEventListener('click', function () { formatJson(true); });
+})();
+</script>
 </body>
 </html>
