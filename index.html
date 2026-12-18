@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hvjkhwjbsib · developer notes</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #c9d1d9; line-height: 1.6; }
+  header { padding: 64px 24px 40px; max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 2.2rem; margin: 0 0 8px; color: #f0f6fc; }
+  .tag { color: #58a6ff; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  main { max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
+  section { border: 1px solid #21262d; border-radius: 10px; padding: 20px 24px; margin: 20px 0; background: #161b22; }
+  h2 { font-size: 1.1rem; margin: 0 0 12px; color: #f0f6fc; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.9rem; }
+  pre { background: #0d1117; border: 1px solid #21262d; border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
+  ul { margin: 8px 0 0; padding-left: 20px; }
+  a { color: #58a6ff; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 24px 60px; color: #8b949e; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>hvjkhwjbsib</h1>
+  <div class="tag">developer · automation · notes</div>
+</header>
+<main>
+  <section>
+    <h2>About</h2>
+    <p>I build small automation tools and scripts, and this page collects a few notes from that work. It is a personal, non-commercial page hosted on GitHub Pages.</p>
+  </section>
+  <section>
+    <h2>Notes</h2>
+    <ul>
+      <li>Browser automation over the Chrome DevTools Protocol: driving an already-running Edge instance without touching the user's own tabs.</li>
+      <li>Windows scripting with PowerShell: encoding pitfalls (GBK console vs UTF-8 files), process launching without shell quoting surprises.</li>
+      <li>DNS and domain tooling: checking record propagation, distinguishing wildcard answers from real ones.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Code snippets</h2>
+    <p>Connecting to an existing browser over CDP (Python + Playwright):</p>
+    <pre>browser = p.chromium.connect_over_cdp("http://127.0.0.1:PORT")
+ctx = browser.contexts[0]
+page = ctx.new_page()  # open a new tab, keep the user's tabs alone</pre>
+    <p>Checking whether a DNS name has a real record or only the wildcard answer:</p>
+    <pre>dig +short example.is-a.dev A
+dig +short definitely-not-registered.is-a.dev A  # compare the two</pre>
+  </section>
+  <section>
+    <h2>Links</h2>
+    <ul>
+      <li>GitHub: <a href="https://github.com/hvjkhwjbsib">github.com/hvjkhwjbsib</a></li>
+      <li>This site: <a href="https://hvjkhwjbsib.github.io">hvjkhwjbsib.github.io</a></li>
+    </ul>
+  </section>
+</main>
+<footer>Personal site, non-commercial. Hosted with GitHub Pages.</footer>
+</body>
+</html>
